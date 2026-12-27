@@ -627,3 +627,45 @@ if(!/[?&]notrack/.test(location.search)&&!localStorage.getItem('mgu-adm-self')){
  d.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a)return;const h=a.getAttribute('href');const t=/^tel:/.test(h)?'call':/wa\.me|whatsapp/.test(h)?'wa':/^mailto:/.test(h)?'mail':'';if(!t)return;const s=a.closest('section[id],header,footer,.fab');send(t,{sec:s?(s.id||s.tagName.toLowerCase()||s.className):''})},true);
 }
 })();
+
+
+/* ===== Hero truck: click toggles lights + diesel sound (v34) ===== */
+(()=>{const truck=document.getElementById('heroTruck');if(!truck)return;
+let ctx=null,nodes=null;
+function stopSound(){if(!nodes)return;const{osc,osc2,gain,noise,ng}=nodes;const t=ctx.currentTime;
+ gain.gain.cancelScheduledValues(t);gain.gain.setTargetAtTime(0.0001,t,0.12);ng.gain.setTargetAtTime(0.0001,t,0.12);
+ setTimeout(()=>{try{osc.stop();osc2.stop();noise.stop()}catch(e){}},450);nodes=null}
+function startSound(){try{
+ ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume();
+ const t=ctx.currentTime;
+ const gain=ctx.createGain();gain.gain.setValueAtTime(0.0001,t);
+ gain.gain.exponentialRampToValueAtTime(0.16,t+0.35);gain.gain.setTargetAtTime(0.09,t+0.4,0.5);
+ const filter=ctx.createBiquadFilter();filter.type='lowpass';filter.frequency.setValueAtTime(320,t);
+ filter.frequency.exponentialRampToValueAtTime(140,t+0.8);
+ const osc=ctx.createOscillator();osc.type='sawtooth';osc.frequency.setValueAtTime(38,t);
+ osc.frequency.exponentialRampToValueAtTime(64,t+0.45);osc.frequency.setTargetAtTime(52,t+0.5,0.4);
+ const osc2=ctx.createOscillator();osc2.type='square';osc2.frequency.setValueAtTime(19,t);
+ osc2.frequency.exponentialRampToValueAtTime(32,t+0.45);osc2.frequency.setTargetAtTime(26,t+0.5,0.4);
+ const lfo=ctx.createOscillator();lfo.frequency.value=13;const lg=ctx.createGain();lg.gain.value=0.035;
+ lfo.connect(lg);lg.connect(gain.gain);
+ const buf=ctx.createBuffer(1,ctx.sampleRate*1.2,ctx.sampleRate);const ch=buf.getChannelData(0);
+ for(let i=0;i<ch.length;i++)ch[i]=(Math.random()*2-1)*0.5;
+ const noise=ctx.createBufferSource();noise.buffer=buf;noise.loop=true;
+ const ng=ctx.createGain();ng.gain.setValueAtTime(0.0001,t);ng.gain.exponentialRampToValueAtTime(0.05,t+0.3);
+ ng.gain.setTargetAtTime(0.022,t+0.5,0.5);
+ const nf=ctx.createBiquadFilter();nf.type='bandpass';nf.frequency.value=420;nf.Q.value=0.6;
+ osc.connect(filter);osc2.connect(filter);filter.connect(gain);gain.connect(ctx.destination);
+ noise.connect(nf);nf.connect(ng);ng.connect(ctx.destination);
+ osc.start();osc2.start();noise.start();lfo.start();
+ /* short air-horn blip after ignition */
+ [370,466].forEach(f=>{const h=ctx.createOscillator();h.type='triangle';h.frequency.value=f;
+  const hg=ctx.createGain();hg.gain.setValueAtTime(0.0001,t+0.55);
+  hg.gain.exponentialRampToValueAtTime(0.07,t+0.62);hg.gain.setTargetAtTime(0.0001,t+0.85,0.06);
+  h.connect(hg);hg.connect(ctx.destination);h.start(t+0.55);h.stop(t+1.15)});
+ nodes={osc,osc2,gain,noise,ng};
+}catch(e){}}
+function toggle(){const on=truck.classList.toggle('lights-on');truck.setAttribute('aria-pressed',on?'true':'false');
+ if(on)startSound();else stopSound()}
+truck.addEventListener('click',toggle);
+truck.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle()}});
+})();
