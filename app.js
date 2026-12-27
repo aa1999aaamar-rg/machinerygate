@@ -629,13 +629,21 @@ if(!/[?&]notrack/.test(location.search)&&!localStorage.getItem('mgu-adm-self')){
 })();
 
 
-/* ===== Hero truck: click toggles lights + diesel sound (v34) ===== */
-(()=>{const truck=document.getElementById('heroTruck');if(!truck)return;
+/* ===== All trucks: click toggles lights + diesel sound (v35) ===== */
+(()=>{const trucks=[...document.querySelectorAll('.hero-rig,.rw-truck,.cta-truck-wrap,.rail-truck')];
+if(!trucks.length)return;
+trucks.forEach(tr=>{const rig=tr.querySelector('.rig');
+ if(rig&&!rig.querySelector('.rig-beam')){const b=document.createElement('i');b.className='rig-beam';b.setAttribute('aria-hidden','true');
+  const g=document.createElement('i');g.className='rig-glow';g.setAttribute('aria-hidden','true');
+  rig.insertBefore(g,rig.firstChild);rig.insertBefore(b,rig.firstChild)}
+ if(!tr.hasAttribute('role')){tr.setAttribute('role','button');tr.setAttribute('tabindex','0');
+  tr.setAttribute('aria-pressed','false');tr.setAttribute('aria-label','شاحنة بوابة الآليات، اضغط لتشغيل الأنوار والصوت');
+  tr.title='اضغط على الشاحنة'}});
 let ctx=null,nodes=null;
 function stopSound(){if(!nodes)return;const{osc,osc2,gain,noise,ng}=nodes;const t=ctx.currentTime;
  gain.gain.cancelScheduledValues(t);gain.gain.setTargetAtTime(0.0001,t,0.12);ng.gain.setTargetAtTime(0.0001,t,0.12);
  setTimeout(()=>{try{osc.stop();osc2.stop();noise.stop()}catch(e){}},450);nodes=null}
-function startSound(){try{
+function startSound(){if(nodes)return;try{
  ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume();
  const t=ctx.currentTime;
  const gain=ctx.createGain();gain.gain.setValueAtTime(0.0001,t);
@@ -657,15 +665,14 @@ function startSound(){try{
  osc.connect(filter);osc2.connect(filter);filter.connect(gain);gain.connect(ctx.destination);
  noise.connect(nf);nf.connect(ng);ng.connect(ctx.destination);
  osc.start();osc2.start();noise.start();lfo.start();
- /* short air-horn blip after ignition */
  [370,466].forEach(f=>{const h=ctx.createOscillator();h.type='triangle';h.frequency.value=f;
   const hg=ctx.createGain();hg.gain.setValueAtTime(0.0001,t+0.55);
   hg.gain.exponentialRampToValueAtTime(0.07,t+0.62);hg.gain.setTargetAtTime(0.0001,t+0.85,0.06);
   h.connect(hg);hg.connect(ctx.destination);h.start(t+0.55);h.stop(t+1.15)});
  nodes={osc,osc2,gain,noise,ng};
 }catch(e){}}
-function toggle(){const on=truck.classList.toggle('lights-on');truck.setAttribute('aria-pressed',on?'true':'false');
- if(on)startSound();else stopSound()}
-truck.addEventListener('click',toggle);
-truck.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle()}});
+function toggle(tr){const on=tr.classList.toggle('lights-on');tr.setAttribute('aria-pressed',on?'true':'false');
+ if(on)startSound();else if(!document.querySelector('.lights-on'))stopSound()}
+trucks.forEach(tr=>{tr.addEventListener('click',e=>{e.stopPropagation();toggle(tr)});
+ tr.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle(tr)}})});
 })();

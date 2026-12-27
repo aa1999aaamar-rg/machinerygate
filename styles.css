@@ -1297,3 +1297,21 @@ html[data-theme=light] .form-ok{color:#141517;background:#25d36620}
 .hero-rig.lights-on{animation:rigIdle .16s ease-in-out infinite alternate}
 @keyframes rigIdle{from{margin-bottom:0}to{margin-bottom:1px}}
 @media (prefers-reduced-motion:reduce){.hero-rig.lights-on{animation:none}}
+
+
+/* ===== All trucks: click for lights + sound (v35) ===== */
+.rw-truck{pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.rw-truck .rig{overflow:visible}
+.rw-truck.lights-on .rig-beam,.rw-truck.lights-on .rig-glow{opacity:1}
+.rw-truck.lights-on .rb{filter:brightness(1.07) drop-shadow(0 0 14px rgba(255,214,64,.45))!important}
+.cta-truck-wrap{position:absolute;z-index:2;left:calc(var(--pad) - 10px);bottom:-10px;width:min(40vw,460px);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cta-truck-wrap .cta-truck{position:static;width:100%;display:block}
+.cta-truck-wrap:focus-visible{outline:2px solid #FED500;outline-offset:6px;border-radius:12px}
+.cta-beam{position:absolute;z-index:3;left:-46%;top:58%;width:52%;height:42%;pointer-events:none;opacity:0;transition:opacity .45s ease;background:linear-gradient(to left,rgba(255,236,170,.8),rgba(255,214,64,.3) 50%,transparent 80%);clip-path:polygon(100% 30%,100% 62%,0 100%,0 6%);filter:blur(3px);mix-blend-mode:screen}
+.cta-glow{position:absolute;z-index:4;width:11%;aspect-ratio:1;pointer-events:none;opacity:0;transition:opacity .3s ease;border-radius:50%;background:radial-gradient(circle,#fffbe6 0,#ffe98a 35%,rgba(255,214,64,.45) 60%,transparent 72%);filter:blur(1px)}
+.cta-glow.g1{left:0;top:64%}.cta-glow.g2{left:29%;top:64%}
+.cta-truck-wrap.lights-on .cta-beam,.cta-truck-wrap.lights-on .cta-glow{opacity:1}
+.cta-truck-wrap.lights-on .cta-truck{filter:brightness(1.06) drop-shadow(0 0 18px rgba(255,214,64,.4))}
+.rail-truck{cursor:pointer;pointer-events:auto}
+.rail-truck.lights-on svg{filter:drop-shadow(0 0 10px rgba(255,214,64,.95)) brightness(1.25)}
+@media (max-width:760px){.cta-truck-wrap{width:min(62vw,280px);left:0;right:0;margin-inline:auto;bottom:-16px}}
