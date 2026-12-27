@@ -672,7 +672,8 @@ function startSound(){if(nodes)return;try{
  nodes={osc,osc2,gain,noise,ng};
 }catch(e){}}
 function toggle(tr){const on=tr.classList.toggle('lights-on');tr.setAttribute('aria-pressed',on?'true':'false');
- if(on)startSound();else if(!document.querySelector('.lights-on'))stopSound()}
+ if(on){startSound();if(navigator.vibrate)navigator.vibrate([70,90,260])}
+ else{if(navigator.vibrate)navigator.vibrate(40);if(!document.querySelector('.lights-on'))stopSound()}}
 trucks.forEach(tr=>{tr.addEventListener('click',e=>{e.stopPropagation();toggle(tr)});
  tr.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle(tr)}})});
 })();
