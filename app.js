@@ -677,3 +677,57 @@ function toggle(tr){const on=tr.classList.toggle('lights-on');tr.setAttribute('a
 trucks.forEach(tr=>{tr.addEventListener('click',e=>{e.stopPropagation();toggle(tr)});
  tr.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle(tr)}})});
 })();
+
+
+/* ===== v39 motion layer: NumberFlow digits, word reveal, button loading ===== */
+(()=>{
+ const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ /* React Bits style: split hero title by WORD (Arabic letter joining stays intact) */
+ const title=document.querySelector('.hero-title');
+ if(title&&!RM){
+   let wi=0;
+   title.querySelectorAll('.ln>span').forEach(span=>{
+     const words=span.textContent.trim().split(/\s+/);
+     span.textContent='';
+     words.forEach((w,i)=>{
+       const s=document.createElement('span');s.className='w';s.style.setProperty('--wi',wi++);s.textContent=w;
+       span.appendChild(s);if(i<words.length-1)span.appendChild(document.createTextNode(' '));
+     });
+   });
+   requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>document.body.classList.add('words-in'),650)));
+ }else{document.body.classList.add('words-in')}
+ /* NumberFlow style: per-digit rolling columns, symbols stay aligned */
+ const roll=b=>{
+   const txt=b.textContent.trim();
+   if(!/\d/.test(txt)||b.dataset.nf)return;b.dataset.nf='1';
+   b.setAttribute('aria-label',txt);
+   const wrap=document.createElement('span');wrap.className='nf';wrap.setAttribute('aria-hidden','true');
+   const strips=[];
+   [...txt].forEach(ch=>{
+     if(/\d/.test(ch)){
+       const col=document.createElement('span');col.className='nf-col';
+       const strip=document.createElement('span');strip.className='nf-strip';
+       for(let n=0;n<=9;n++){const i=document.createElement('i');i.textContent=n;strip.appendChild(i)}
+       col.appendChild(strip);wrap.appendChild(col);strips.push([strip,+ch]);
+     }else{const s=document.createElement('span');s.className='nf-sym';s.textContent=ch;wrap.appendChild(s)}
+   });
+   b.textContent='';b.appendChild(wrap);
+   requestAnimationFrame(()=>requestAnimationFrame(()=>{
+     strips.forEach(([strip,d],idx)=>{strip.style.transitionDelay=(idx*.09)+'s';strip.style.transform=`translateY(${-d}em)`});
+   }));
+ };
+ const nums=[...document.querySelectorAll('.stat b,.fleet-stats b')];
+ if(RM){/* leave numbers as-is */}
+ else if('IntersectionObserver' in window){
+   const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){roll(e.target);io.unobserve(e.target)}}),{threshold:.4});
+   nums.forEach(n=>io.observe(n));
+ }else nums.forEach(roll);
+ /* Animate UI style: brief loading shimmer on quote submit buttons (visual only) */
+ document.querySelectorAll('.q-sub-btn,.q-wa-btn').forEach(btn=>{
+   btn.addEventListener('click',()=>{
+     if(btn.classList.contains('is-loading'))return;
+     btn.classList.add('is-loading');
+     setTimeout(()=>btn.classList.remove('is-loading'),1600);
+   });
+ });
+})();
